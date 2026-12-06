@@ -2,6 +2,12 @@
 
 Maps a folder on your Android device and saves it as a log: every folder and file inside, as a tree, with name, size and date modified. Built for the AYN Thor and other handhelds as a helper for CoverRelay and other projects.
 
+> [!WARNING]
+> **FolderTree is still in alpha.** It works, but it's early and could have bugs. It only reads your folders and never changes them, apart from saving its own logs and any folder you make for them.
+
+> [!NOTE]
+> **Written with AI, but with love and lots of testing.** FolderTree's code is written with Claude, Anthropic's AI, and every feature is shaped and tried out by hand before it's released.
+
 ## What it does
 
 - **Maps any folder**, including SD cards, and shows the tree with branch lines, sizes, dates and counts.
