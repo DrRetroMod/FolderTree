@@ -29,6 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.foldertree.ui.App
 import app.foldertree.ui.LogTheme
 import app.foldertree.ui.Part
+import app.foldertree.ui.Splash
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val s by vm.state.collectAsStateWithLifecycle()
             val part = if (!s.dual) Part.WHOLE else if (s.controlsOnSecond) Part.TREE else Part.CONTROLS
-            LogTheme { App(s, vm, ::openAccessSetting, ::askForFolder, part) }
+            LogTheme { App(s, vm, ::openAccessSetting, ::askForFolder, part); Splash(s.splash, s.firstLaunch, vm::endSplash) }
         }
         lifecycleScope.launch {
             // Posted, because the tap that changes this may come from the screen about to close.
@@ -114,6 +115,8 @@ class MainActivity : ComponentActivity() {
     /** A selects and B goes back on a gamepad. Y saves the log. */
     private fun drive(event: KeyEvent, pass: (KeyEvent) -> Boolean): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        // Any button skips the logo, and does nothing else.
+        if (vm.state.value.splash) { if (down) vm.endSplash(); return true }
         when (event.keyCode) {
             KeyEvent.KEYCODE_BUTTON_A -> return pass(KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount))
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> if (down && !vm.back()) moveTaskToBack(true)
@@ -131,7 +134,7 @@ class MainActivity : ComponentActivity() {
             val view = ComposeView(context).apply {
                 setContent {
                     val s by vm.state.collectAsStateWithLifecycle()
-                    LogTheme { App(s, vm, ::openAccessSetting, ::askForFolder, if (s.controlsOnSecond) Part.CONTROLS else Part.TREE) }
+                    LogTheme { App(s, vm, ::openAccessSetting, ::askForFolder, if (s.controlsOnSecond) Part.CONTROLS else Part.TREE); Splash(s.splash, s.firstLaunch, vm::endSplash) }
                 }
             }
             window!!.decorView.let {

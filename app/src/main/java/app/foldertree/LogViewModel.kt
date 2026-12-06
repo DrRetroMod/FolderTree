@@ -45,6 +45,10 @@ data class UiState(
     val dual: Boolean = false,
     /** There's a second screen to use. */
     val hasSecond: Boolean = false,
+    /** The logo, shown for a moment each time the app opens. */
+    val splash: Boolean = true,
+    /** True the very first time the app is opened, when the logo stays a little longer. */
+    val firstLaunch: Boolean = false,
 )
 
 class LogViewModel(app: Application) : AndroidViewModel(app) {
@@ -58,6 +62,18 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
     private var shapeJob: Job? = null
     private var noticeJob: Job? = null
     private var exportAfterPick = false
+    private var splashJob: Job? = null
+
+    init {
+        // Kept here rather than in the screen, so both screens agree and turning the device doesn't start it again.
+        val first = !prefs.getBoolean("launched", false)
+        if (first) prefs.edit().putBoolean("launched", true).apply()
+        update { copy(firstLaunch = first) }
+        splashJob = viewModelScope.launch { delay(if (first) FIRST_SPLASH else SPLASH); endSplash() }
+    }
+
+    /** Also when the logo is tapped or a button pressed, so it never holds anyone up. */
+    fun endSplash() { splashJob?.cancel(); update { copy(splash = false) } }
 
     private fun update(change: UiState.() -> UiState) = _state.update(change)
 
@@ -204,5 +220,10 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
         noticeJob?.cancel()
         update { copy(notice = text) }
         noticeJob = viewModelScope.launch { delay(4000); update { copy(notice = null) } }
+    }
+
+    companion object {
+        const val SPLASH = 2000L
+        const val FIRST_SPLASH = 4000L
     }
 }
