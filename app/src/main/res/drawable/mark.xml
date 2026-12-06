@@ -1,0 +1,7 @@
+<!-- The FolderTree mark: a folder at the top of a tree, with the branch lines of a log, on a 72 grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="72" android:viewportHeight="72">
+    <path android:fillColor="#F4A259" android:pathData="M0,2a2,2 0,0 1,2 -2h11l4,5h13a2,2 0,0 1,2 2v13a2,2 0,0 1,-2 2H2a2,2 0,0 1,-2 -2Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M8,22h7v47H8ZM15,37h18v7H15ZM15,62h18v7H15ZM38,35h34v11H38ZM38,60h26v11H38Z" />
+</vector>
