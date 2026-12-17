@@ -37,13 +37,7 @@ fun Splash(showing: Boolean, first: Boolean, skip: () -> Unit) {
             Alignment.Center,
         ) {
             Column(Modifier.padding(16.dp), Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
-                // Sized to the width, so it fills a small screen as well as a big one.
-                val width = LocalConfiguration.current.screenWidthDp.dp
-                Row(horizontalArrangement = Arrangement.spacedBy((width * 0.034f).coerceIn(14.dp, 36.dp)), verticalAlignment = Alignment.CenterVertically) {
-                    Logo((width * 0.19f).coerceIn(60.dp, 180.dp))
-                    val size = with(LocalDensity.current) { (width * 0.115f).coerceIn(34.dp, 112.dp).toSp() }
-                    Text("FolderTree", color = Ink, fontSize = size, fontWeight = FontWeight.Bold, letterSpacing = (-0.02).em, maxLines = 1, softWrap = false)
-                }
+                Logo(bigIcon())
                 if (first) AnimatedVisibility(remember { MutableTransitionState(false).apply { targetState = true } }, enter = fadeIn(tween(600, delayMillis = 500))) {
                     Label("Maps your folders and saves them as a log", color = Muted, size = 15, lines = 2)
                 }
@@ -52,11 +46,26 @@ fun Splash(showing: Boolean, first: Boolean, skip: () -> Unit) {
     }
 }
 
-/** The logo on its tile, as in the app icon. */
+/**
+ * The app icon with the name beside it. CoverRelay, SaveSwap, DropRelay and FolderTree all use these proportions, so
+ * change them together: the gap is 0.18 of the icon, and the name is 0.605 of it, in the system's bold.
+ */
 @Composable
-private fun Logo(size: Dp) {
-    val tile = RoundedCornerShape(size * 0.215f)
+fun Logo(icon: Dp, modifier: Modifier = Modifier) = Row(modifier, Arrangement.spacedBy(icon * 0.18f), Alignment.CenterVertically) {
+    AppIcon(icon)
+    val size = with(LocalDensity.current) { (icon * 0.605f).toSp() }
+    Text("FolderTree", color = Ink, fontSize = size, fontWeight = FontWeight.Bold, letterSpacing = (-0.02).em, maxLines = 1, softWrap = false)
+}
+
+/** The mark on its tile, as on the home screen. The thin edge shows the tile on a dark background. */
+@Composable
+fun AppIcon(size: Dp) {
+    val tile = RoundedCornerShape(size * 0.219f)
     Box(Modifier.size(size).background(colorResource(R.color.logo_tile), tile).border(1.dp, Raised, tile), Alignment.Center) {
         Image(painterResource(R.drawable.mark), null, Modifier.size(size * 0.643f))
     }
 }
+
+/** The icon's size when the logo has the screen to itself: it goes by the width, so it fills a small screen as well as a big one. */
+@Composable
+private fun bigIcon() = (LocalConfiguration.current.screenWidthDp.dp * 0.19f).coerceIn(60.dp, 180.dp)

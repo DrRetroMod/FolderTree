@@ -2,7 +2,6 @@ package app.foldertree.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -22,8 +21,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import app.foldertree.R
 import androidx.compose.ui.unit.dp
 import app.foldertree.LogViewModel
 import app.foldertree.MainActivity
@@ -77,7 +74,7 @@ fun App(s: UiState, vm: LogViewModel, openAccess: () -> Unit, askForFolder: (Str
 private fun Access(openAccess: () -> Unit) {
     Box(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp, 12.dp), Alignment.Center) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
-            Wordmark()
+            Logo(48.dp, Modifier.padding(bottom = 12.dp))
             Label("Let FolderTree read your folders", size = 24, bold = true, lines = 2)
             Label("To map any folder and save logs where you choose, turn on All files access, then come back here. FolderTree only reads, apart from the logs it saves. It only goes online to check for its own updates.", color = Muted, size = 15, lines = 6)
             Action("Open the setting", Modifier.fillMaxWidth().focusRequester(firstFocus(Unit)), onClick = openAccess)
@@ -85,19 +82,16 @@ private fun Access(openAccess: () -> Unit) {
     }
 }
 
-@Composable
-fun Wordmark(modifier: Modifier = Modifier) = Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-    Image(painterResource(R.drawable.mark), null, Modifier.size(40.dp))
-    Label("FolderTree", size = 26, bold = true)
-}
-
 /** The screen with only the tree on it, when there are two. */
 @Composable
 private fun TreeScreen(s: UiState, vm: LogViewModel, askForFolder: (String) -> Unit) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.mark), null, Modifier.size(28.dp))
-            Label(if (s.folder == null) "FolderTree" else s.folderLabel, Modifier.weight(1f), size = 18, bold = true)
+            if (s.folder == null) Logo(28.dp, Modifier.weight(1f))
+            else {
+                AppIcon(28.dp)
+                Label(s.folderLabel, Modifier.weight(1f), size = 18, bold = true)
+            }
             s.root?.let { Label("${Units.counts(it.files, it.folders)} · ${Units.size(it.bytes)}", color = Muted) }
         }
         if (!s.access) Empty("FolderTree", "Use the other screen to get started.")

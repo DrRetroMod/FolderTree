@@ -1,4 +1,9 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/title-dark.svg"><img src="docs/title-light.svg" width="656" alt="FolderTree"></picture></h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/title-dark.svg">
+    <img src="docs/title-light.svg" width="500" alt="FolderTree">
+  </picture>
+</h1>
 
 Maps a folder on your Android device and saves it as a log: every folder and file inside, as a tree, with name, size and date modified. Built for the AYN Thor and other handhelds as a helper for CoverRelay and other projects.
 
