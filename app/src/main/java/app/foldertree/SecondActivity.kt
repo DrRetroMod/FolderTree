@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.foldertree.ui.App
 import app.foldertree.ui.LogTheme
 import app.foldertree.ui.Part
-import app.foldertree.ui.Splash
 
 /** The other screen of a device with two. MainActivity opens it, and both share one LogViewModel. */
 class SecondActivity : ComponentActivity() {
@@ -39,8 +38,8 @@ class SecondActivity : ComponentActivity() {
         setContent {
             val s by vm.state.collectAsStateWithLifecycle()
             LogTheme {
+                // No logo here: only the main screen shows it.
                 App(s, vm, main::openAccessSetting, main::askForFolder, if (s.controlsOnSecond) Part.CONTROLS else Part.TREE)
-                Splash(s.splash, s.firstLaunch, vm::endSplash)
             }
         }
     }

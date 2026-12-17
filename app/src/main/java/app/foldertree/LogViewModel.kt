@@ -73,7 +73,7 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
     private var splashJob: Job? = null
 
     init {
-        // Kept here rather than in the screen, so both screens agree and turning the device doesn't start it again.
+        // Kept here rather than in the screen, so turning the device doesn't start it again.
         val first = !prefs.getBoolean("launched", false)
         if (first) prefs.edit().putBoolean("launched", true).apply()
         update { copy(firstLaunch = first) }
