@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="656" height="128" viewBox="0 0 492 96">
+  <title>FolderTree</title>
+  <g transform="scale(0.85714) translate(20 20)">
+  <rect x="-20" y="-20" width="112" height="112" rx="24" fill="#1B1A1F"/>
+  <path fill="#FF8A1F" d="M0,2a2,2 0 0 1 2,-2h11l4,5h13a2,2 0 0 1 2,2v13a2,2 0 0 1 -2,2H2a2,2 0 0 1 -2,-2Z"/>
+  <path fill="#FFFFFF" d="M8,22h7v47H8ZM15,37h18v7H15ZM15,62h18v7H15ZM38,35h34v11H38ZM38,60h26v11H38Z"/>
+  </g>
+  <text x="118" y="73" fill="#1B1A1F" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="72" font-weight="700" textLength="367" lengthAdjust="spacingAndGlyphs">FolderTree</text>
+</svg>

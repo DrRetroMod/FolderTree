@@ -11,8 +11,8 @@ android {
         applicationId = "app.foldertree"
         minSdk = 30
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1-alpha"
+        versionCode = 3
+        versionName = "0.2.0-alpha"
     }
     buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
     buildFeatures { compose = true }
@@ -35,4 +35,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     testImplementation("junit:junit:4.13.2")
+    // Android's own JSON reader is only a stub in unit tests.
+    testImplementation("org.json:json:20240303")
 }

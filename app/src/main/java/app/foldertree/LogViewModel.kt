@@ -10,6 +10,8 @@ import app.foldertree.core.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import java.io.File
 
@@ -19,6 +21,8 @@ sealed interface Overlay {
     /** Choosing a folder. A null [dir] lists the storage volumes. */
     data class Browse(val purpose: Purpose, val dir: String?) : Overlay
     data object Settings : Overlay
+    /** A new version is ready, or being installed. */
+    data object Update : Overlay
 }
 
 data class UiState(
@@ -28,6 +32,8 @@ data class UiState(
     val dest: String? = null,
     val options: Options = Options(),
     val scanning: Boolean = false,
+    /** A log is being written. */
+    val saving: Boolean = false,
     val counted: Int = 0,
     val root: Node? = null,
     val lines: List<Line> = emptyList(),
@@ -39,6 +45,8 @@ data class UiState(
     val reads: Int = 0,
     /** Chosen in Options: use both screens when there are two. */
     val useSecond: Boolean = true,
+    /** Goes up each time Options asks for two screens, to bring the other one back if something covers it. */
+    val secondAsks: Int = 0,
     /** With two screens, whether the controls are on the other screen rather than this app's own. */
     val controlsOnSecond: Boolean = true,
     /** Two screens are in use right now. */
@@ -70,6 +78,19 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
         if (first) prefs.edit().putBoolean("launched", true).apply()
         update { copy(firstLaunch = first) }
         splashJob = viewModelScope.launch { delay(if (first) FIRST_SPLASH else SPLASH); endSplash() }
+        viewModelScope.launch {
+            // Tried once for each version while the app is open, so saying no to Android's question isn't asked again straight away.
+            var tried: String? = null
+            combine(_state, Updates.state) { s, u ->
+                (u.phase as? Updates.Phase.Ready)?.version?.takeIf { u.automatic && s.access && !s.splash && !s.scanning && !s.saving && s.overlay == null }
+            }.distinctUntilChanged().collect { version ->
+                if (version == null || version == tried) return@collect
+                tried = version
+                show(Overlay.Update)
+                // Without this permission it would close and not come back, so ask first.
+                if (Updates.canRestart(getApplication())) Updates.install()
+            }
+        }
     }
 
     /** Also when the logo is tapped or a button pressed, so it never holds anyone up. */
@@ -142,7 +163,7 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
         reshape()
     }
 
-    fun setUseSecond(on: Boolean) { prefs.edit().putBoolean("useSecond", on).apply(); update { copy(useSecond = on) } }
+    fun setUseSecond(on: Boolean) { prefs.edit().putBoolean("useSecond", on).apply(); update { copy(useSecond = on, secondAsks = if (on) secondAsks + 1 else secondAsks) } }
 
     fun swapScreens() { val now = !state.value.controlsOnSecond; prefs.edit().putBoolean("controlsOnSecond", now).apply(); update { copy(controlsOnSecond = now) } }
 
@@ -156,7 +177,7 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean {
         val o = state.value.overlay ?: return false
         if (o is Overlay.Browse && o.dir != null) browse(o.purpose, up(o.dir))
-        else { exportAfterPick = false; show(null) }
+        else { if (o is Overlay.Update) Updates.cancel(); exportAfterPick = false; show(null) }
         return true
     }
 
@@ -200,6 +221,7 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
         val root = s.root ?: return
         val dest = s.dest?.takeIf { File(it).isDirectory }
         if (dest == null) { exportAfterPick = true; browse(Purpose.DEST, null); return }
+        update { copy(saving = true) }
         viewModelScope.launch {
             val saved = withContext(Dispatchers.IO) {
                 runCatching {
@@ -208,6 +230,7 @@ class LogViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
+            update { copy(saving = false) }
             saved.onSuccess {
                 // So it shows up straight away over USB.
                 MediaScannerConnection.scanFile(getApplication(), arrayOf(it.path), null, null)

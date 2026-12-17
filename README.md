@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/logo.svg" width="96" alt=""><br>FolderTree</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/title-dark.svg"><img src="docs/title-light.svg" width="656" alt="FolderTree"></picture></h1>
 
 Maps a folder on your Android device and saves it as a log: every folder and file inside, as a tree, with name, size and date modified. Built for the AYN Thor and other handhelds as a helper for CoverRelay and other projects.
 
@@ -15,11 +15,22 @@ Maps a folder on your Android device and saves it as a log: every folder and fil
 - **Saves the log as Text, CSV or JSON.** It asks where to save the first time, then remembers that folder. Change it any time under **Saves to**.
 - **Fits the screen:** portrait, landscape (controls beside the tree) or two screens on a Thor (tree on one, controls on the other). Choose **One**, **Two** or **Swap** in Options.
 - **Works with a gamepad or touch.** A selects, B goes back, Y saves, X swaps screens.
-- **Stays offline.** It has no internet permission.
+- **Keeps itself up to date.** New versions [install by themselves](#updates). That's the only thing it uses the internet for.
 
 ## Android/data and Android/obb
 
 Android closes these folders to apps even with All files access. **Options › Android folders** opens Android's own folder picker to allow them. This works on Android 11 and 12. Android 13 and later may refuse the folder itself, or only allow single app folders inside it.
+
+## Updates
+
+When you open FolderTree, it checks GitHub for a new version, at most twice a day. It downloads the update, installs it when nothing else is going on, and opens again. Nothing about you or your files is sent.
+
+- **The first time,** Android asks you to allow FolderTree to install apps, and to confirm the update. On Android 11 it asks you to confirm every time.
+- **Google Play Protect** may stop and ask to scan a new version it hasn't seen yet. Choose **Scan app** or **Install without scanning** to carry on.
+- **To open again by itself,** FolderTree needs **Display over other apps**. Choose **Allow restart** when it asks.
+- **To stop automatic updates,** go to **Options**, then **Updates**, and choose **Off**. You can still check by hand there.
+
+Only updates signed with the same key as your copy are installed.
 
 ## Text log example
 

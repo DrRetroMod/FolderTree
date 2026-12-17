@@ -1,5 +1,7 @@
 <resources>
     <color name="ground">#12171A</color>
+    <!-- Behind the logo in the app icon. The logo uses the same colours as SaveSwap. -->
+    <color name="logo_tile">#1B1A1F</color>
     <style name="Theme.FolderTree" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

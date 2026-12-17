@@ -21,14 +21,18 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import app.foldertree.R
 import androidx.compose.ui.unit.dp
 import app.foldertree.LogViewModel
+import app.foldertree.MainActivity
 import app.foldertree.Overlay
 import app.foldertree.Purpose
 import app.foldertree.UiState
+import app.foldertree.Updates
 import app.foldertree.core.*
+import kotlinx.coroutines.delay
 
 enum class Part { WHOLE, CONTROLS, TREE }
 
@@ -62,6 +66,7 @@ fun App(s: UiState, vm: LogViewModel, openAccess: () -> Unit, askForFolder: (Str
         when (val o = s.overlay) {
             is Overlay.Browse -> Browse(o, s, vm, askForFolder)
             Overlay.Settings -> Settings(s, vm, askForFolder)
+            Overlay.Update -> Update(vm)
             null -> Unit
         }
     }
@@ -74,7 +79,7 @@ private fun Access(openAccess: () -> Unit) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
             Wordmark()
             Label("Let FolderTree read your folders", size = 24, bold = true, lines = 2)
-            Label("To map any folder and save logs where you choose, turn on All files access, then come back here. FolderTree only reads, apart from the logs it saves, and has no internet access.", color = Muted, size = 15, lines = 6)
+            Label("To map any folder and save logs where you choose, turn on All files access, then come back here. FolderTree only reads, apart from the logs it saves. It only goes online to check for its own updates.", color = Muted, size = 15, lines = 6)
             Action("Open the setting", Modifier.fillMaxWidth().focusRequester(firstFocus(Unit)), onClick = openAccess)
         }
     }
@@ -312,6 +317,24 @@ private fun Settings(s: UiState, vm: LogViewModel, askForFolder: (String) -> Uni
                 Choice("Two", s.useSecond, Modifier.weight(1f)) { vm.setUseSecond(true) }
                 if (s.useSecond) Choice("Swap", false, Modifier.weight(1f)) { vm.swapScreens() }
             }
+            val updates by Updates.state.collectAsState()
+            Option("Updates") {
+                Choice("Automatic", updates.automatic, Modifier.weight(1f)) { Updates.setAutomatic(true) }
+                Choice("Off", !updates.automatic, Modifier.weight(1f)) { Updates.setAutomatic(false) }
+            }
+            Option("") {
+                val phase = updates.phase
+                val text = when (phase) {
+                    Updates.Phase.Idle -> "Check for updates (${Updates.version})"
+                    Updates.Phase.Checking -> "Checking…"
+                    Updates.Phase.UpToDate -> "Up to date (${Updates.version})"
+                    is Updates.Phase.Downloading -> "Downloading ${phase.version}…"
+                    is Updates.Phase.Ready -> "Install ${phase.version} and restart"
+                    is Updates.Phase.Installing -> "Installing ${phase.version}…"
+                    is Updates.Phase.Failed -> phase.reason
+                }
+                Choice(text, phase is Updates.Phase.Ready, Modifier.weight(1f)) { if (phase is Updates.Phase.Ready) vm.show(Overlay.Update) else Updates.checkNow() }
+            }
             Option("Saves to") {
                 Choice(s.dest?.let(vm::pretty) ?: "Not chosen yet", false, Modifier.weight(1f)) { vm.browse(Purpose.DEST, s.dest?.let(vm::up)) }
             }
@@ -328,6 +351,45 @@ private fun Settings(s: UiState, vm: LogViewModel, askForFolder: (String) -> Uni
             )
         }
         Action("Done", Modifier.fillMaxWidth()) { vm.show(null) }
+    }
+}
+
+@Composable
+private fun Update(vm: LogViewModel) {
+    val phase = Updates.state.collectAsState().value.phase
+    val context = LocalContext.current
+    // Watched, as the setting opens on the main screen while this may be on the other.
+    var restarts by remember { mutableStateOf(Updates.canRestart(context)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            val now = Updates.canRestart(context)
+            // Just allowed, so carry on with the update.
+            if (now && !restarts && Updates.state.value.automatic) Updates.install()
+            restarts = now
+        }
+    }
+    val version = (phase as? Updates.Phase.Ready)?.version ?: (phase as? Updates.Phase.Installing)?.version
+    val ready = phase is Updates.Phase.Ready
+    val first = firstFocus(ready)
+    Sheet({ vm.back() }) {
+        Label(
+            when (phase) {
+                is Updates.Phase.Installing -> "Installing FolderTree $version"
+                is Updates.Phase.Failed -> phase.reason
+                else -> if (version == null) "No update waiting" else "FolderTree $version is ready"
+            }, size = 20, bold = true, lines = 2,
+        )
+        if (version != null) Label(
+            if (restarts) "It closes to install, then opens again by itself."
+            else "Choose Allow restart and turn it on, and updates install and reopen FolderTree by themselves from now on. Without it, you open FolderTree yourself after each update.",
+            color = Muted, lines = 5,
+        )
+        if (ready && !restarts) Action("Allow restart", Modifier.fillMaxWidth().focusRequester(first)) { MainActivity.now?.openRestartSetting() }
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+            Action(if (ready) "Later" else if (version != null) "Cancel" else "Close", Modifier.weight(1f).then(if (ready) Modifier else Modifier.focusRequester(first)), primary = false) { vm.back() }
+            if (ready) Action(if (restarts) "Install and restart" else "Install", Modifier.weight(1.4f).then(if (restarts) Modifier.focusRequester(first) else Modifier), primary = restarts) { Updates.install() }
+        }
     }
 }
 
